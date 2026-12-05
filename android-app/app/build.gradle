@@ -14,3 +14,8 @@ android {
         versionName '1.0'
     }
 }
+
+
+dependencies {
+    implementation files("libs/hev-socks5-tunnel.aar")
+}

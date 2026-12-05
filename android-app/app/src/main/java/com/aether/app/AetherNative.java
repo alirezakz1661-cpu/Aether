@@ -10,6 +10,7 @@ public final class AetherNative {
     public static native String version();
     public static native String identityOpen(String payload);
     public static native String identitySummary(long id);
+    public static native String scanStart(long identityId, String payload);
     public static native String tunnelStart(long identityId, String payload);
     public static native String jobPoll(long jobId);
     public static native String jobCancel(long jobId);

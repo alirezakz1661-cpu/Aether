@@ -68,6 +68,21 @@ pub extern "system" fn Java_com_aether_app_AetherNative_identitySummary(
 }
 
 #[no_mangle]
+#[no_mangle]
+pub extern "system" fn Java_com_aether_app_AetherNative_scanStart(
+    mut env: JNIEnv,
+    _class: JClass,
+    identity_id: jlong,
+    payload: JString,
+) -> jstring {
+    let result = make_c_string(input_string(&mut env, payload))
+        .map(|value| unsafe {
+            take_reply(crate::ffi::aether_scan_start(identity_id as u64, value.as_ptr()))
+        })
+        .unwrap_or_else(|e| format!(r#"{{"ok":false,"error":"{e}"}}"#));
+    output_string(&mut env, result)
+}
+
 pub extern "system" fn Java_com_aether_app_AetherNative_tunnelStart(
     mut env: JNIEnv,
     _class: JClass,
