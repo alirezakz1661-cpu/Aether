@@ -1,15 +1,18 @@
-name: Build Aether APK
+name: Build Aether Android
 
 on:
   workflow_dispatch:
   push:
     paths:
       - 'android-app/**'
+      - 'aether/**'
+      - 'quiche/**'
       - '.github/workflows/android.yml'
 
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - uses: actions/checkout@v4
 
@@ -19,11 +22,30 @@ jobs:
           java-version: '21'
 
       - uses: android-actions/setup-android@v4
-        with:
-          accept-android-sdk-licenses: false
 
-      - name: Accept Android SDK licenses
-        run: yes | sdkmanager --licenses
+      - name: Install Android SDK and NDK
+        run: |
+          sdkmanager --install "platforms;android-36" "build-tools;36.0.0" "ndk;27.2.12479018"
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+
+      - name: Build Aether Rust library
+        run: |
+          export ANDROID_NDK_HOME="$ANDROID_SDK_ROOT/ndk/27.2.12479018"
+          export TOOLCHAIN="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          export PATH="$TOOLCHAIN:$PATH"
+          export CC_aarch64_linux_android="$TOOLCHAIN/aarch64-linux-android26-clang"
+          export CXX_aarch64_linux_android="$TOOLCHAIN/aarch64-linux-android26-clang++"
+          export AR_aarch64_linux_android="$TOOLCHAIN/llvm-ar"
+          export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="$TOOLCHAIN/aarch64-linux-android26-clang"
+
+          cargo build --manifest-path aether/Cargo.toml --release --target aarch64-linux-android --locked
+
+          mkdir -p android-app/app/src/main/jniLibs/arm64-v8a
+          cp aether/target/aarch64-linux-android/release/libaether.so android-app/app/src/main/jniLibs/arm64-v8a/
 
       - name: Build APK
         run: |
