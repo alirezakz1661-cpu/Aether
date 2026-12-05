@@ -1,3 +1,4 @@
+mod android_jni;
 pub mod account;
 pub mod aethernoize;
 pub mod api;
