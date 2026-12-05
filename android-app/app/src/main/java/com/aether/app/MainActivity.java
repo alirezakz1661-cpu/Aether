@@ -21,6 +21,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        CrashRecorder.install(this);
         super.onCreate(savedInstanceState);
 
         LinearLayout layout = new LinearLayout(this);

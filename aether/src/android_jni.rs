@@ -68,7 +68,6 @@ pub extern "system" fn Java_com_aether_app_AetherNative_identitySummary(
 }
 
 #[no_mangle]
-#[no_mangle]
 pub extern "system" fn Java_com_aether_app_AetherNative_scanStart(
     mut env: JNIEnv,
     _class: JClass,
@@ -83,6 +82,7 @@ pub extern "system" fn Java_com_aether_app_AetherNative_scanStart(
     output_string(&mut env, result)
 }
 
+#[no_mangle]
 pub extern "system" fn Java_com_aether_app_AetherNative_tunnelStart(
     mut env: JNIEnv,
     _class: JClass,
